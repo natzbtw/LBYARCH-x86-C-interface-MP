@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="x86-C-interface-MP/x86-C-interface-MP.vcxproj" Id="1f664a9c-d60d-4965-8735-c3e01fb459c0" />
+</Solution>
