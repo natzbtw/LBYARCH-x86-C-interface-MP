@@ -1,7 +1,8 @@
-section .text
+section .data
 	km_to_m dd 1000.0
 	hr_to_s dd 3600.0
 
+section .text
 bits 64
 default rel
 
