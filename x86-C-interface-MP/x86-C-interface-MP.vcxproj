@@ -69,7 +69,10 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros">
+    <NasmPath Condition="'$(NasmPath)'=='' And Exists('C:\NASM\nasm.exe')">C:\NASM\nasm.exe</NasmPath>
+    <NasmPath Condition="'$(NasmPath)'==''">nasm.exe</NasmPath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -141,10 +144,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <CustomBuild Include="accelFunc.asm">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'!='x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\NASM\nasm.exe -f win64 accelFunc.asm</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">accelFunc.obj</Outputs>
+      <Command Condition="'$(Platform)'=='x64'">"$(NasmPath)" -f win64 "%(FullPath)" -o "$(IntDir)accelFunc.obj"</Command>
+      <Outputs Condition="'$(Platform)'=='x64'">$(IntDir)accelFunc.obj</Outputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>

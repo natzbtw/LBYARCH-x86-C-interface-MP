@@ -1,8 +1,6 @@
 section .data
 	km_to_m dd 1000.0
 	hr_to_s dd 3600.0
-	bytes dq 4
-	params dq 3
 
 section .text
 bits 64
@@ -11,24 +9,23 @@ default rel
 global accelFunc
 
 accelFunc:
+	; Windows x64: ECX = row count, RDX = input, R8 = output.
+	test ecx, ecx
+	jle .done
 
-	mov rsi, 0
-	mov r12, [bytes]
-	lea r13, [rdx]
-	
-	L1:
-		mov rax, rsi
-		mul qword[bytes]
-		mul qword[params]
-		lea rbx, [r13+rax]
-		movss xmm0, [rbx+r12]
-		subss xmm0, [rbx]
-		mulss xmm0, [km_to_m]
-		divss xmm0, [hr_to_s]
-		divss xmm0, [rbx+r12*2]
-		cvtss2si r14, xmm0
-		mov qword[r8+rsi*4], r14
-		inc rsi
-		loop L1
+.nextRow:
+	movss xmm0, [rdx+4]
+	subss xmm0, [rdx]
+	mulss xmm0, [km_to_m]
+	divss xmm0, [hr_to_s]
+	divss xmm0, [rdx+8]
+	cvtss2si eax, xmm0
+	mov [r8], eax
 
+	add rdx, 12		; Three 4-byte floats per row.
+	add r8, 4		; One 4-byte integer per result.
+	dec ecx
+	jnz .nextRow
+
+.done:
 	ret
