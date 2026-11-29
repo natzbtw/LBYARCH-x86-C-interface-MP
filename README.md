@@ -15,8 +15,9 @@ For the input `0,72,5`, the velocity changes by 20 m/s in 5 seconds, giving an a
 
 ## Implementation
 
-- **C** handles input, allocates the input and output arrays in interactive mode, calls the assembly function once for the entire matrix, and prints the results. It also runs the correctness check and benchmark. [accelIO.c](x86-C-interface-MP/accelIO.c)
+- **C** handles input, allocates the input and output arrays, calls the assembly function once for the entire matrix, and prints the results. [accelIO.c](x86-C-interface-MP/accelIO.c)
 - **x86-64 assembly** receives the row count in `ECX`, the input address in `RDX`, and the output address in `R8`. It loops over the rows and uses `XMM0` with scalar single-precision SSE instructions to calculate acceleration. `CVTSS2SI` rounds each result to the nearest integer, with ties going to the even integer under the default rounding mode. [accelFunc.asm](x86-C-interface-MP/accelFunc.asm)
+- **Test program** calls the same assembly function to check known answers and measure execution time. [accelTests.c](x86-C-interface-MP/accelTests.c)
 
 ## Build and run
 
@@ -30,12 +31,10 @@ msbuild x86-C-interface-MP\x86-C-interface-MP.vcxproj /p:Configuration=Release /
 
 The project defaults to MSVC toolset `v145`. For Visual Studio 2022 Build Tools, add `/p:PlatformToolset=v143` to the build command. The benchmark below uses this override.
 
-Run any of the three modes from the same prompt.
+Run the calculator from the same prompt.
 
 ```bat
 x86-C-interface-MP\x64\Release\x86-C-interface-MP.exe
-x86-C-interface-MP\x64\Release\x86-C-interface-MP.exe --check
-x86-C-interface-MP\x64\Release\x86-C-interface-MP.exe --benchmark
 ```
 
 In interactive mode, enter the row count, then enter each row as three comma-separated values. Use a positive elapsed time.
@@ -50,6 +49,19 @@ Output:
 4
 5
 -5
+```
+
+### Build and run the tests
+
+After building the calculator, use the same prompt with NASM on `PATH` to build and run the test executable.
+
+```bat
+pushd x86-C-interface-MP\x64\Release
+nasm -f win64 ..\..\accelFunc.asm -o accelFunc-tests.obj
+cl /nologo /O2 ..\..\accelTests.c accelFunc-tests.obj /Fe:accelTests.exe
+accelTests.exe --check
+accelTests.exe --benchmark
+popd
 ```
 
 ## Correctness check
