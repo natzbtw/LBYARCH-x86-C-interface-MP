@@ -9,7 +9,7 @@ int main() {
 
 	printf("Matrix row count: ");
 	while (scanf_s("%d", &rowCount) != 1 || rowCount <= 0) {
-		printf("ERROR: Row count must be > 0\n");
+		printf("ERROR: Row count must not be empty and be > 0.\n");
 		printf("Matrix row count: ");
 	}
 
