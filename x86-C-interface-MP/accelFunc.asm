@@ -12,11 +12,13 @@ global accelFunc
 
 accelFunc:
 
+	cmp rcx, 0
+	jle end
 	mov rsi, 0
 	mov r12, [bytes]
 	lea r13, [rdx]
 	
-	L1:
+	getRow:
 		mov rax, rsi
 		mul qword[bytes]
 		mul qword[params]
@@ -29,6 +31,8 @@ accelFunc:
 		cvtss2si r14, xmm0
 		mov qword[r8+rsi*4], r14
 		inc rsi
-		loop L1
+		loop getRow
+
+	end:
 
 	ret
