@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern void accelFunc(int rowCount, float matrix[][3], int results[]);
+extern void accelFunc(int rowCount, float* matrix, int* results);
 
 int main() {
 
