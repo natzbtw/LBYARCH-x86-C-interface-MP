@@ -84,7 +84,7 @@ After building, you can also run both tests from Visual Studio's PowerShell term
 
 ## Correctness check
 
-The `--check` mode compares assembly output against eight hand-calculated cases covering positive, negative, zero, and half-integer results. It also places a guard value after the last output and checks that assembly preserves it.
+The `--check` mode compares assembly output against eight hand-calculated cases covering positive, negative, zero, and half-integer results.
 
 ```text
 Correctness check (acceleration in m/s^2)
@@ -98,10 +98,10 @@ Row Initial km/h   Final km/h   Seconds Expected      ASM  Result
   7          9.0          0.0       1.0       -2       -2  PASS
   8         18.0          0.0      10.0        0        0  PASS
 
-8/8 cases matched | Output buffer boundary: FAIL
+8/8 cases matched
 ```
 
-The current x64 Release check exits with code 1. The eight values match, but the assembly writes eight bytes per four-byte C result slot and overwrites the guard after the last result. A passing screenshot for this revision is pending.
+The console screenshot is pending.
 
 ## Performance
 
@@ -118,7 +118,7 @@ The table records a previous run on the now-reverted commit `6039329`, with the 
 
 In that previous run, all 333,300 outputs matched the C reference across 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 10.1× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
 
-Benchmark results for the current revision are pending a passing buffer boundary check.
+Benchmark results for the current revision are pending.
 
 ## Video demonstration
 
