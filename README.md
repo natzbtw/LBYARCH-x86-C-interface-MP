@@ -101,7 +101,7 @@ Row Initial km/h   Final km/h   Seconds Expected      ASM  Result
 8/8 cases matched
 ```
 
-The console screenshot is pending.
+The current Visual Studio 2026 x64 Release run matched all eight expected values. The console screenshot is pending.
 
 ## Performance
 
@@ -118,7 +118,7 @@ The table records a previous run on the now-reverted commit `6039329`, with the 
 
 In that previous run, all 333,300 outputs matched the C reference across 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 10.1× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
 
-Benchmark results for the current revision are pending.
+The current Visual Studio 2026 x64 Release benchmark exits with a Windows access violation (`0xC0000005`) before reporting timings. The table above records the earlier build's results.
 
 ## Video demonstration
 

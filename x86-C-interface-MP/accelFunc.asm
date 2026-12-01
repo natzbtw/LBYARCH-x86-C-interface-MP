@@ -29,7 +29,7 @@ accelFunc:
 		divss xmm0, [hr_to_s]
 		divss xmm0, [rbx+r12*2]
 		cvtss2si r14, xmm0
-		mov qword[r8+rsi*4], r14
+		mov dword[r8+rsi*4], r14d
 		inc rsi
 		loop getRow
 
