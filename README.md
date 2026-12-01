@@ -16,22 +16,32 @@ For the input `0,72,5`, the velocity changes by 20 m/s in 5 seconds, giving an a
 ## Implementation
 
 - **C** handles input, allocates the input and output arrays, calls the assembly function once for the entire matrix, and prints the results. [accelIO.c](x86-C-interface-MP/accelIO.c)
-- **x86-64 assembly** receives the row count in `ECX`, the input address in `RDX`, and the output address in `R8`. It loops over the rows and uses `XMM0` with scalar single-precision SSE instructions to calculate acceleration. `CVTSS2SI` rounds each result to the nearest integer, with ties going to the even integer under the default rounding mode. [accelFunc.asm](x86-C-interface-MP/accelFunc.asm)
+- **x86-64 assembly** receives the row count in `RCX`, the input address in `RDX`, and the output address in `R8`. It uses an indexed `LOOP` to calculate acceleration with scalar single-precision SSE instructions in `XMM0`. `CVTSS2SI` rounds to the nearest integer, with ties going to even under the default rounding mode. [accelFunc.asm](x86-C-interface-MP/accelFunc.asm)
 - **Test program** calls the same assembly function to check known answers and measure execution time. [accelTests.c](x86-C-interface-MP/accelTests.c)
 
 ## Build and run
 
-Use Windows x64, the MSVC C/C++ Build Tools with a Windows SDK, and NASM. The project looks for NASM at `C:\NASM\nasm.exe` or on `PATH`.
+Use Windows x64 and NASM. For Visual Studio Community 2026, install the **Desktop development with C++** workload with the x64 MSVC tools and a Windows SDK. For command-line builds, the MSVC Build Tools with a Windows SDK also work. The project looks for NASM at `C:\NASM\nasm.exe` or on `PATH`.
 
-From the repository root in an **x64 Developer Command Prompt**, build the Release executable.
+### Visual Studio 2026
+
+Open [x86-C-interface-MP.slnx](x86-C-interface-MP.slnx), select **Release | x64**, and choose **Build → Rebuild Solution**. In **View → Terminal**, select PowerShell and run the calculator from the repository root.
+
+```powershell
+.\x64\Release\x86-C-interface-MP.exe
+```
+
+### Build from the command line
+
+From the repository root in an **x64 Developer Command Prompt**, build the project directly.
 
 ```bat
 msbuild x86-C-interface-MP\x86-C-interface-MP.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-The project defaults to MSVC toolset `v145`. For Visual Studio 2022 Build Tools, add `/p:PlatformToolset=v143` to the build command. The benchmark below uses this override.
+The project defaults to MSVC toolset `v145`. For Visual Studio 2022 Build Tools, add `/p:PlatformToolset=v143` to the build command.
 
-Run the calculator from the same prompt.
+The direct project build places the calculator under the project subfolder. Run it from the same prompt.
 
 ```bat
 x86-C-interface-MP\x64\Release\x86-C-interface-MP.exe
@@ -53,15 +63,23 @@ Output:
 
 ### Build and run the tests
 
-After building the calculator, use the same prompt with NASM on `PATH` to build and run the test executable.
+From the repository root in an **x64 Developer Command Prompt** with NASM on `PATH`, build the separate test executable.
 
 ```bat
+if not exist x86-C-interface-MP\x64\Release mkdir x86-C-interface-MP\x64\Release
 pushd x86-C-interface-MP\x64\Release
 nasm -f win64 ..\..\accelFunc.asm -o accelFunc-tests.obj
 cl /nologo /O2 ..\..\accelTests.c accelFunc-tests.obj /Fe:accelTests.exe
 accelTests.exe --check
 accelTests.exe --benchmark
 popd
+```
+
+After building, you can also run both tests from Visual Studio's PowerShell terminal at the repository root.
+
+```powershell
+.\x86-C-interface-MP\x64\Release\accelTests.exe --check
+.\x86-C-interface-MP\x64\Release\accelTests.exe --benchmark
 ```
 
 ## Correctness check
@@ -80,25 +98,27 @@ Row Initial km/h   Final km/h   Seconds Expected      ASM  Result
   7          9.0          0.0       1.0       -2       -2  PASS
   8         18.0          0.0      10.0        0        0  PASS
 
-8/8 cases matched | Output buffer boundary: PASS
+8/8 cases matched | Output buffer boundary: FAIL
 ```
 
-The console screenshot is pending.
+The current x64 Release check exits with code 1. The eight values match, but the assembly writes eight bytes per four-byte C result slot and overwrites the guard after the last result. A passing screenshot for this revision is pending.
 
 ## Performance
 
 The `--benchmark` mode generates input with seed `304` and runs 30 trials for each row count. Each trial places `QueryPerformanceCounter` immediately before and after a single call to `accelFunc`. Input generation, result checking against the C reference, and printing take place outside the timed interval.
 
-The results are from an x64 Release build of commit `179f955` using MSVC `v143` (14.44) and NASM 2.16.03 on an AMD Ryzen 5 7535HS with 16 GiB RAM and Windows 11 (build 26200).
+The table records a previous run on the now-reverted commit `6039329`, with the test executable built for x64 using Visual Studio Community 2026, MSVC with `/O2`, and NASM 2.16.03. The machine used an AMD Ryzen 5 7535HS with 16 GiB RAM and Windows 11 (build 26200).
 
 | Input rows (Y) | Runs | Mean time (µs per call) | Mismatches |
 | ---: | ---: | ---: | ---: |
-| 10 | 30 | 0.067 | 0 |
-| 100 | 30 | 0.267 | 0 |
-| 1,000 | 30 | 2.283 | 0 |
-| 10,000 | 30 | 23.830 | 0 |
+| 10 | 30 | 0.040 | 0 |
+| 100 | 30 | 0.160 | 0 |
+| 1,000 | 30 | 1.377 | 0 |
+| 10,000 | 30 | 13.947 | 0 |
 
-All 333,300 outputs matched the C reference across the 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 10.4× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
+In that previous run, all 333,300 outputs matched the C reference across 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 10.1× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
+
+Benchmark results for the current revision are pending a passing buffer boundary check.
 
 ## Video demonstration
 
