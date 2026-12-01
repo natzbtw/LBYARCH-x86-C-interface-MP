@@ -19,13 +19,13 @@ static int runCheck(void) {
 		{18.0f, 0.0f, 10.0f}, /* -0.5 rounds to 0. */
 	};
 	const int expected[] = {4, 5, -5, 0, 2, 2, -2, 0};
-	enum { rowCount = sizeof(matrix) / sizeof(matrix[0]) };
-	/* Allow space for the assembly's final eight-byte store. */
+	enum { rowCount = sizeof(matrix) / sizeof(matrix[0]), guardValue = 0x5A5A5A5A };
 	int results[rowCount + 1];
 
 	for (int i = 0; i < rowCount; i++) {
 		results[i] = INT_MIN;
 	}
+	results[rowCount] = guardValue;
 	accelFunc(rowCount, matrix, results);
 
 	puts("Correctness check (acceleration in m/s^2)");
@@ -41,8 +41,10 @@ static int runCheck(void) {
 			match ? "PASS" : "FAIL");
 	}
 
-	printf("\n%d/%d cases matched\n", matches, rowCount);
-	return matches == rowCount ? EXIT_SUCCESS : EXIT_FAILURE;
+	int guardIntact = results[rowCount] == guardValue;
+	printf("\n%d/%d cases matched | Output buffer boundary: %s\n",
+		matches, rowCount, guardIntact ? "PASS" : "FAIL");
+	return matches == rowCount && guardIntact ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 static int referenceAcceleration(const float row[3]) {
