@@ -15,9 +15,7 @@
 
 This Windows x64 program calculates acceleration for a matrix of input rows. Each row contains an initial velocity and a final velocity in km/h, followed by elapsed time in seconds. The program returns one integer acceleration in m/s² per row.
 
-$
-a = \frac{(v_f - v_i)\times 1000}{3600 \times t}
-$
+**Acceleration (m/s²) = (final velocity − initial velocity) × (1,000 ÷ 3,600) ÷ elapsed time**
 
 For the input `0,72,5`, the velocity changes by 20 m/s in 5 seconds, giving an acceleration of 4 m/s².
 
@@ -59,6 +57,14 @@ In this run, all 333,300 outputs matched the C reference across 120 calls. From 
 ---
 
 ## Correctness Check
+
+The assignment’s sample matrix produces `2`, `3`, and `5` m/s² in row order.
+
+| Initial velocity (km/h) | Final velocity (km/h) | Elapsed time (s) | Acceleration (m/s²) |
+| ---: | ---: | ---: | ---: |
+| 0.0 | 62.5 | 10.1 | 2 |
+| 60.0 | 122.3 | 5.5 | 3 |
+| 30.0 | 160.7 | 7.8 | 5 |
 
 The `--check` mode compares assembly output against eight hand-calculated cases covering positive, negative, zero, and half-integer results. It also checks a guard value placed after the last output to detect an out-of-bounds write.
 
