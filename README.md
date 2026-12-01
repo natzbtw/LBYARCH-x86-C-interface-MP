@@ -43,16 +43,11 @@ The `--benchmark` mode generates input with seed `304` and runs 30 trials for ea
 
 ### Release x64
 
-| Input rows (Y) | Runs | Mean time (µs per call) | Mismatches | Correctness |
-| ---: | ---: | ---: | ---: | :--- |
-| 10 | 30 | 0.033 | 0 | PASS |
-| 100 | 30 | 0.167 | 0 | PASS |
-| 1,000 | 30 | 1.343 | 0 | PASS |
-| 10,000 | 30 | 13.280 | 0 | PASS |
+![Terminal benchmark results showing 30 runs for each input size and zero mismatches](screenshots/benchmark-results.png)
 
 ## Performance Analysis
 
-In this run, all 333,300 outputs matched the C reference across 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 9.9× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
+In this run, all 333,300 outputs matched the C reference across 120 calls. From 1,000 to 10,000 rows, the mean time increased by about 10× for 10× as many rows. This is consistent with the assembly loop doing a fixed amount of work per row. At the smallest size, the fixed cost of timing and calling the function can account for a larger share of the measurement.
 
 ---
 
@@ -60,35 +55,11 @@ In this run, all 333,300 outputs matched the C reference across 120 calls. From 
 
 The assignment’s sample matrix produces `2`, `3`, and `5` m/s² in row order.
 
-| Initial velocity (km/h) | Final velocity (km/h) | Elapsed time (s) | Acceleration (m/s²) |
-| ---: | ---: | ---: | ---: |
-| 0.0 | 62.5 | 10.1 | 2 |
-| 60.0 | 122.3 | 5.5 | 3 |
-| 30.0 | 160.7 | 7.8 | 5 |
+![Terminal showing the three assignment input rows and the outputs 2, 3, and 5](screenshots/sample-input-output.png)
 
 The `--check` mode compares assembly output against eight hand-calculated cases covering positive, negative, zero, and half-integer results. It also checks a guard value placed after the last output to detect an out-of-bounds write.
 
-<details>
-<summary>Visual Studio x64 Release console output</summary>
-
-```text
-Correctness check (acceleration in m/s^2)
-Row Initial km/h   Final km/h   Seconds Expected      ASM  Result
-  1          0.0         72.0       5.0        4        4  PASS
-  2         36.0         72.0       2.0        5        5  PASS
-  3         72.0          0.0       4.0       -5       -5  PASS
-  4         36.0         36.0       5.0        0        0  PASS
-  5          0.0          9.0       1.0        2        2  PASS
-  6          0.0         27.0       5.0        2        2  PASS
-  7          9.0          0.0       1.0       -2       -2  PASS
-  8         18.0          0.0      10.0        0        0  PASS
-
-8/8 cases matched | Output buffer boundary: PASS
-```
-
-</details>
-
-The current Visual Studio 2026 x64 Release run matched all eight expected values and passed the guard check. The console screenshot is pending.
+![Terminal correctness check showing all eight cases and the output buffer boundary passing](screenshots/correctness-check.png)
 
 ---
 
