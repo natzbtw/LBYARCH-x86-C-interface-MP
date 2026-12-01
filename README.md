@@ -94,7 +94,9 @@ The current Visual Studio 2026 x64 Release run matched all eight expected values
 
 ## Demo Video
 
-The 5–10 minute video will cover the C and assembly source, the build, and the correctness and benchmark runs. The video link is pending.
+[Watch the LBYARCH demo on Google Drive](https://drive.google.com/file/d/1oJboQZMoM9P81yBc5EoEuD66PrY5nbBj/view?usp=sharing)
+
+The demo shows the C and x86-64 assembly source, the Visual Studio Release x64 build, the sample run, the correctness check, and the benchmark.
 
 ---
 
