@@ -12,26 +12,26 @@ global accelFunc
 
 accelFunc:
 
-	cmp rcx, 0
+	test ecx, ecx
 	jle end
-	mov rsi, 0
-	mov r12, [bytes]
-	lea r13, [rdx]
+	xor r9d, r9d
+	mov r11, [bytes]
+	mov r10, rdx
 	
 	getRow:
-		mov rax, rsi
+		mov rax, r9
 		mul qword[bytes]
 		mul qword[params]
-		lea rbx, [r13+rax]
-		movss xmm0, [rbx+r12]
-		subss xmm0, [rbx]
+		lea rdx, [r10+rax]
+		movss xmm0, [rdx+r11]
+		subss xmm0, [rdx]
 		mulss xmm0, [km_to_m]
 		divss xmm0, [hr_to_s]
-		divss xmm0, [rbx+r12*2]
-		cvtss2si r14, xmm0
-		mov qword[r8+rsi*4], r14
-		inc rsi
-		loop getRow
+		divss xmm0, [rdx+r11*2]
+		cvtss2si eax, xmm0
+		mov dword[r8+r9*4], eax
+		inc r9
+		a32 loop getRow
 
 	end:
 
